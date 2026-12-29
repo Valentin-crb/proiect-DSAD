@@ -26,7 +26,7 @@ iqr = q3 - q1
 
 extreme = date[(date["compactitate"] < q1 - 1.5 * iqr) |
                (date["compactitate"] > q3 + 1.5 * iqr)]
-print(extreme[["compactitate", "soi"]])
+# print(extreme[["compactitate", "soi"]])
 
 q1 = date["asimetrie"].quantile(0.25)
 q3 = date["asimetrie"].quantile(0.75)
@@ -34,6 +34,16 @@ iqr = q3 - q1
 
 extreme = date[(date["asimetrie"] < q1 - 1.5 * iqr) |
                (date["asimetrie"] > q3 + 1.5 * iqr)]
-print(extreme[["asimetrie", "soi"]])
+# print(extreme[["asimetrie", "soi"]])
 
 date.to_csv("data/curate/date_curate.csv", index=False)
+
+# Standardizam variabilele numerice, fara soi: medie 0 si abatere standard 1
+x = date[coloane_fara_soi]
+date_std = (x - x.mean()) / x.std(ddof=0)
+print(date_std.mean().round(3))
+print(date_std.std(ddof=0).round(3))
+
+# Punem soiul la loc, nestandardizat, pentru ca este doar o eticheta
+date_std["soi"] = date["soi"]
+date_std.to_csv("data/curate/date_standardizate.csv", index=False)
