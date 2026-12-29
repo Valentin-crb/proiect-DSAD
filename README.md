@@ -58,3 +58,42 @@ Am recalculat valorile proprii cu numpy și coincid cu cele obținute cu sklearn
 - Cele 7 variabile pot fi înlocuite cu 2 componente, cu o pierdere de aproximativ 11% din varianță.
 - Boabele diferă în primul rând prin mărime și abia apoi prin formă.
 - Soiurile formează grupuri vizibile, deși ACP nu a ținut cont de ele. Măsurătorile conțin deci informație utilă pentru separarea lor prin LDA.
+
+## Analiza discriminantă liniară (LDA)
+
+Prin LDA am vrut să vedem cât de bine se pot recunoaște cele 3 soiuri din măsurători. Aici soiul intră în calcule. Am antrenat modelul pe 147 de boabe și l-am testat pe alte 63.
+
+Codul se află în `lda.py`, tabelele în `data/lda`, iar graficele în `grafice/lda`.
+
+### Ce separă soiurile
+
+Toate cele 7 variabile diferă semnificativ între soiuri (testul F, p < 0,05). Cel mai bine separă perimetrul (F = 406,77) și aria (F = 401,90), iar cel mai slab asimetria (F = 38,16).
+
+<p align="center">
+  <img src="grafice/lda/scoruri.png" width="600" alt="Boabele de grâu pe axele discriminante">
+</p>
+
+- **Z1 (65,53% din separare)** reprezintă mărimea bobului și separă Rosa de Canadian.
+- **Z2 (34,47% din separare)** ține mai mult de formă și separă Kama de celelalte două.
+
+### Cât de bine clasifică modelul
+
+<p align="center">
+  <img src="grafice/lda/matrice_confuzie.png" width="500" alt="Matricea de confuzie">
+</p>
+
+Pe setul de test, modelul a clasificat corect 57 din 63 de boabe: acuratețe **90,48%**, index Cohen-Kappa **0,857**. Rosa este recunoscut în totalitate, iar 5 din cele 6 greșeli sunt între Kama și Canadian. Prin validare încrucișată, acuratețea medie este **96,19%**.
+
+### ACP și LDA
+
+<p align="center">
+  <img src="grafice/lda/comparatie_acp_lda.png" width="800" alt="ACP și LDA alăturate">
+</p>
+
+ACP caută direcțiile cu varianță maximă, fără să știe soiurile. LDA caută direcțiile care le separă, de aceea grupurile se văd mai clar.
+
+### Concluzii
+
+- Soiurile se pot recunoaște din cele 7 măsurători, cu o acuratețe medie de aproximativ 96%.
+- Mărimea bobului separă cel mai bine soiurile, dar pentru Kama contează și forma.
+- Rosa se recunoaște cel mai ușor, iar confuziile apar mai ales între Kama și Canadian.
