@@ -1,0 +1,4 @@
+soi,precision,recall,f1-score
+Kama,0.895,0.81,0.85
+Rosa,0.955,1.0,0.977
+Canadian,0.864,0.905,0.884
