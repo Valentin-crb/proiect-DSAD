@@ -131,6 +131,10 @@ cosinusuri["total"] = cosinusuri["c1"] + cosinusuri["c2"]
 print(cosinusuri.head().round(3))
 cosinusuri.round(3).to_csv("data/acp/cosinusuri.csv", index=False)
 
+# Numaram cate boabe sunt bine reprezentate si cate sunt slab reprezentate
+print("Boabe reprezentate peste 80%:", (cosinusuri["total"] > 0.8).sum())
+print("Boabe reprezentate sub 50%:", (cosinusuri["total"] < 0.5).sum())
+
 # Verificam rezultatul din sklearn, calculand valorile proprii si cu numpy
 # Le ordonam descrescator, pentru ca numpy nu garanteaza ordinea lor
 valori, vectori = np.linalg.eig(R)
