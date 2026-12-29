@@ -1,20 +1,22 @@
 import os
+import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+import seaborn as sns
 from sklearn.decomposition import PCA
 
 # Folderele in care salvam rezultatele si graficele
 os.makedirs("data/acp", exist_ok=True)
 os.makedirs("grafice/acp", exist_ok=True)
 
-# Citim datele curate si pastram doar variabilele numerice, fara soi
-tabel = pd.read_csv("data/curate/date_curate.csv")
+# Citim datele deja standardizate in date.py si pastram variabilele numerice, fara soi
+# Datele sunt standardizate ca toate variabilele sa conteze la fel, indiferent de unitatea de masura
+tabel = pd.read_csv("data/curate/date_standardizate.csv")
 variabile = list(tabel)[:-1]
-x = tabel[variabile]
-print("Shape:", x.shape)
+x_std = tabel[variabile]
+print("Shape:", x_std.shape)
 
-# Standardizam ca toate variabilele sa conteze la fel, indiferent de unitatea de masura
-x_std = (x - x.mean()) / x.std(ddof=0)
+# Verificam ca mediile sunt 0 si abaterile standard sunt 1
 print("Medii:", x_std.mean().round(3).tolist())
 print("Abateri standard:", x_std.std(ddof=0).round(3).tolist())
 
@@ -65,7 +67,7 @@ for i in range(5):
         k_cattell = i + 2
         break
 
-# Alegem cel mai mic numar dintre cele trei criterii, ca la seminar
+# Alegem cel mai mic numar dintre cele trei criterii
 nr_componente = min(k_kaiser, k_procent, k_cattell)
 print("Kaiser:", k_kaiser, " Procent 80%:", k_procent, " Cattell:", k_cattell)
 print("Componente pastrate:", nr_componente)
@@ -82,3 +84,62 @@ plt.axhline(alpha[k_cattell - 1], color="cyan", label="Cattell")
 plt.legend()
 plt.savefig("grafice/acp/varianta.png")
 plt.close()
+
+# Corelatiile dintre variabile si componente ne spun ce inseamna fiecare componenta
+# Valoarea proprie este varianta componentei, deci radicalul ei este abaterea standard
+# Inmultim vectorii proprii cu abaterea standard si obtinem corelatiile
+R_xc = a * np.sqrt(alpha)
+print(R_xc.round(3))
+R_xc.round(3).to_csv("data/acp/corelatii.csv")
+
+plt.figure(figsize=(9, 6))
+plt.title("Corelatiile dintre variabile si componente")
+sns.heatmap(R_xc, annot=True, fmt=".2f", vmin=-1, vmax=1, cmap="RdYlBu")
+plt.tight_layout()
+plt.savefig("grafice/acp/corelograma.png")
+plt.close()
+
+# Scorurile sunt coordonatele boabelor pe componentele pastrate
+# Soiul nu a fost folosit in ACP, il adaugam doar ca sa coloram graficul
+scoruri = C[["c1", "c2"]].copy()
+scoruri["soi"] = tabel["soi"].map({1: "Kama", 2: "Rosa", 3: "Canadian"})
+print(scoruri.head())
+scoruri.round(3).to_csv("data/acp/scoruri.csv", index=False)
+
+plt.figure(figsize=(9, 6))
+plt.title("Boabele de grau pe primele doua componente")
+sns.scatterplot(data=scoruri, x="c1", y="c2", hue="soi")
+plt.axhline(0, color="black", linewidth=0.5)
+plt.axvline(0, color="black", linewidth=0.5)
+plt.legend(loc="lower right")
+plt.savefig("grafice/acp/scoruri.png")
+plt.close()
+
+# Comunalitatile arata cat din fiecare variabila pastram cu primele doua componente
+# Ridicam corelatiile la patrat si le adunam, iar 1 inseamna ca am pastrat tot
+comunalitati = R_xc[["c1", "c2"]] ** 2
+comunalitati["comunalitate"] = comunalitati["c1"] + comunalitati["c2"]
+print(comunalitati.round(3))
+comunalitati.round(3).to_csv("data/acp/comunalitati.csv")
+
+# Cosinusurile arata cat de bine este reprezentat fiecare bob pe componente
+# Suma patratelor de pe un rand este toata informatia despre acel bob
+# Impartim la ea ca sa aflam ce parte din informatie se vede pe fiecare componenta
+C2 = C ** 2
+cosinusuri = C2.div(C2.sum(axis=1), axis=0)[["c1", "c2"]]
+cosinusuri["total"] = cosinusuri["c1"] + cosinusuri["c2"]
+print(cosinusuri.head().round(3))
+cosinusuri.round(3).to_csv("data/acp/cosinusuri.csv", index=False)
+
+# Verificam rezultatul din sklearn, calculand valorile proprii si cu numpy
+# Le ordonam descrescator, pentru ca numpy nu garanteaza ordinea lor
+valori, vectori = np.linalg.eig(R)
+valori = sorted(valori, reverse=True)
+
+comparatie = pd.DataFrame({"sklearn": alpha, "numpy": valori}, index=componente)
+print(comparatie.round(3))
+comparatie.round(3).to_csv("data/acp/comparatie_sklearn_numpy.csv")
+print("Valorile proprii coincid:", np.allclose(alpha, valori))
+
+# Matricea R inmultita cu un vector propriu da acelasi vector inmultit cu valoarea lui proprie
+print("Vectorii proprii sunt corecti:", np.allclose(R @ a, a * alpha))
