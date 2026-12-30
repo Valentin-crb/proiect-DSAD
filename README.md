@@ -1,5 +1,85 @@
 # proiect-DSAD
 
+Proiect la disciplina DSAD: analiza componentelor principale (ACP) și analiza discriminantă liniară (LDA), aplicate pe măsurători ale boabelor de grâu.
+
+**Echipa:** Vali Curbăt (datele), Cătălin Dobre (ACP), Alexandru Deselnicu (LDA)
+
+## Cum se rulează
+
+Din folderul proiectului, în ordinea aceasta, pentru că fiecare script folosește fișierele create de cel dinainte:
+
+```
+pip install -r requirements.txt
+python date.py
+python acp.py
+python lda.py
+```
+
+## Datele
+
+Am folosit setul **Seeds** din [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/236/seeds). Conține 210 boabe de grâu din 3 soiuri, câte 70 din fiecare: Kama, Rosa și Canadian. Pentru fiecare bob avem 7 măsurători.
+
+Codul se află în `date.py`, datele în `data/brute` și `data/curate`, iar graficele în `grafice/date`.
+
+| Variabilă | Ce înseamnă | Medie | Abatere standard | Minim | Maxim |
+|---|---|---:|---:|---:|---:|
+| arie | aria bobului | 14,848 | 2,910 | 10,590 | 21,180 |
+| perimetru | perimetrul bobului | 14,559 | 1,306 | 12,410 | 17,250 |
+| compactitate | cât de rotund este bobul (4π · arie / perimetru²) | 0,871 | 0,024 | 0,808 | 0,918 |
+| lungime | lungimea bobului | 5,629 | 0,443 | 4,899 | 6,675 |
+| latime | lățimea bobului | 3,259 | 0,378 | 2,630 | 4,033 |
+| asimetrie | coeficientul de asimetrie | 3,700 | 1,504 | 0,765 | 8,456 |
+| lungime_sant | lungimea șanțului de pe bob | 5,408 | 0,491 | 4,519 | 6,550 |
+
+### Curățarea datelor
+
+Fișierul original nu are nume de coloane și este separat prin taburi, uneori câte două la rând. Am ținut cont de asta la citire și am adăugat noi numele coloanelor. Nu am găsit valori lipsă sau rânduri duplicate.
+
+<p align="center">
+  <img src="grafice/date/boxplot_compactitate.png" width="400" alt="Boxplot pentru compactitate">
+  <img src="grafice/date/boxplot_asimetrie.png" width="400" alt="Boxplot pentru asimetrie">
+</p>
+
+Cu regula 1,5 · IQR am găsit 5 valori extreme: 3 la compactitate și 2 la asimetrie. **Le-am păstrat**, din două motive:
+
+- Sunt foarte aproape de limită, deci nu par greșeli de măsurare.
+- Toate sunt din soiul Canadian, care are în general boabe mai puțin compacte și mai asimetrice. Dacă le ștergeam, pierdeam exact ce deosebește soiul de celelalte.
+
+### Ce se vede în date
+
+<p align="center">
+  <img src="grafice/date/histograma_lungime_sant.png" width="500" alt="Histograma lungimii șanțului">
+</p>
+
+Histograma lungimii șanțului are două vârfuri, deși avem 3 soiuri. Kama și Canadian au șanțul de lungime apropiată și formează împreună vârful din stânga, iar Rosa îl are mai lung și formează vârful din dreapta.
+
+<p align="center">
+  <img src="grafice/date/corelatie.png" width="600" alt="Corelațiile dintre variabile">
+</p>
+
+Aria, perimetrul, lungimea, lățimea și lungimea șanțului sunt puternic corelate între ele (între 0,75 și 0,99), pentru că toate țin de mărimea bobului. Asimetria are legături slabe cu restul variabilelor.
+
+### Standardizarea
+
+Variabilele au scări foarte diferite: aria este în jur de 15, iar compactitatea în jur de 0,87. Le-am standardizat (medie 0, abatere standard 1), ca să conteze la fel în analiză. Soiul nu a fost standardizat, pentru că este doar o etichetă.
+
+### Se potrivesc datele pentru ACP?
+
+- **Testul Bartlett:** p < 0,001, deci respingem ipoteza că variabilele nu sunt corelate.
+- **Indicele KMO global:** 0,788, adică un nivel bun.
+
+| Variabilă | KMO |
+|---|---:|
+| lungime | 0,923 |
+| latime | 0,873 |
+| lungime_sant | 0,857 |
+| arie | 0,757 |
+| perimetru | 0,733 |
+| compactitate | 0,582 |
+| asimetrie | 0,538 |
+
+Compactitatea și asimetria au valori mici, dar peste limita de 0,5. Le-am păstrat pentru că indicele global este bun și cu ele incluse și pentru că descriu forma bobului. Fără ele ar fi rămas doar variabile legate de mărime.
+
 ## Analiza componentelor principale (ACP)
 
 Prin ACP am vrut să vedem dacă cele 7 măsurători ale boabelor de grâu pot fi rezumate prin mai puține dimensiuni. Am folosit datele standardizate, iar soiul nu a intrat în calcule. L-am folosit doar la final, pentru a colora graficul.
