@@ -2,7 +2,7 @@
 
 Proiect la disciplina DSAD: analiza componentelor principale (ACP) și analiza discriminantă liniară (LDA), aplicate pe măsurători ale boabelor de grâu.
 
-**Echipa:** Vali Curbăt (datele), Cătălin Dobre (ACP), Alexandru Deselnicu (LDA)
+**Echipa:** Valentin Curbăt (datele), Cătălin Dobre (ACP), Alexandru Deselnicu (LDA)
 
 ## Cum se rulează
 
